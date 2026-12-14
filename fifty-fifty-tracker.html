@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>50/50 Tracker</title>
+<meta name="claude:search" content="A strict savings tracker. Log each money inflow, see the exact half to move into a locked account, track 24-hour split deadlines with a 5% late penalty, and request withdrawals with a 48-hour wait. Looks like a clean ledger app with light and dark themes. Also called a pay-yourself-first or savings discipline tracker.">
+<style>
+:root{--bg:#eef1f6;--sf:#fff;--ink:#101828;--mut:#5b6678;--ln:#d6dce8;--ac:#2540d9;--acf:#fff;--ok:#0f8a5f;--wn:#a96a0a;--bd:#c8321f;--sp:#cfd7ea;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1320;--sf:#161d2e;--ink:#e8ecf5;--mut:#9aa6bd;--ln:#2a3550;--ac:#8ba0ff;--acf:#0e1320;--ok:#4fd1a1;--wn:#f0b45a;--bd:#ff8a78;--sp:#2a3550;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1320;--sf:#161d2e;--ink:#e8ecf5;--mut:#9aa6bd;--ln:#2a3550;--ac:#8ba0ff;--acf:#0e1320;--ok:#4fd1a1;--wn:#f0b45a;--bd:#ff8a78;--sp:#2a3550;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:84px}
+main{max-width:560px;margin:0 auto;padding:18px 16px}
+h1{font-size:15px;font-weight:600;color:var(--mut);margin:0 0 10px}
+.hero{background:var(--sf);border:2px solid var(--ink);border-radius:18px;padding:18px}
+.big{font-size:38px;font-weight:800;letter-spacing:-.03em;line-height:1.05}
+.bar{display:flex;height:14px;border-radius:8px;overflow:hidden;margin:14px 0 8px;border:1.5px solid var(--ink)}
+.bar i{display:block;height:100%}.bar .l{background:var(--ac)}.bar .s{background:var(--sp)}
+.leg{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 16px}
+.st{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:10px}
+.st b{display:block;font-size:20px;font-weight:700}.st span{font-size:12px;color:var(--mut)}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:14px;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sub{font-size:13px;color:var(--mut);margin-top:2px}
+.pill{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;border:1.5px solid currentColor;white-space:nowrap}
+.ok{color:var(--ok)}.warn{color:var(--wn)}.bad{color:var(--bd)}.wait{color:var(--ac)}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--ln);border-radius:10px;padding:11px 12px}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--ac);outline-offset:1px}
+.chk{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:14px}.chk input{width:20px;height:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:700;background:var(--ac);color:var(--acf);border:0;border-radius:12px;padding:12px 16px;cursor:pointer;width:100%;margin-top:14px}
+.btn.sm{width:auto;padding:8px 12px;margin:10px 8px 0 0;font-size:14px}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ln)}
+.ic{width:20px;height:20px;flex:none}
+.err{color:var(--bd);font-size:13px;min-height:18px;margin-top:8px}
+h2{font-size:17px;margin:20px 0 10px}
+.empty{color:var(--mut);text-align:center;padding:22px 10px;border:1.5px dashed var(--ln);border-radius:14px}
+ol{padding-left:20px;margin:0}ol li{margin-bottom:10px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--sf);border-top:1px solid var(--ln);display:flex;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;background:none;border:0;color:var(--mut);font:inherit;font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px;cursor:pointer;border-radius:10px}
+nav button[aria-current="true"]{color:var(--ac)}
+#ov{position:fixed;inset:0;background:rgba(10,14,25,.55);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+#ov[hidden]{display:none}
+.sh{background:var(--sf);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom,0px));border-top:3px solid var(--ok)}
+.sh.bad{border-top-color:var(--bd)}.sh h3{margin:8px 0 4px;font-size:20px}.sh p{margin:0;color:var(--mut)}
+.sh .ic{width:30px;height:30px;color:var(--ok)}.sh.bad .ic{color:var(--bd)}
+@media (prefers-reduced-motion:no-preference){.sh{animation:up .22s ease-out}@keyframes up{from{transform:translateY(30px);opacity:0}}}
+</style>
+</head>
+<body>
+<main>
+  <h1>50/50 tracker</h1>
+  <section class="hero" aria-live="polite">
+    <span class="sub">Locked savings</span>
+    <div class="big" id="locked">GH₵ 0.00</div>
+    <div class="bar"><i class="l" id="bl" style="width:50%"></i><i class="s" id="bs" style="width:50%"></i></div>
+    <div class="leg"><span id="ll">Locked: GH₵ 0.00</span><span id="ls">Spent half: GH₵ 0.00</span></div>
+  </section>
+  <div class="stats" id="stats"></div>
+  <div id="view"></div>
+</main>
+<nav id="nav"></nav>
+<div id="ov" hidden><div class="sh" id="sheet" role="dialog" aria-modal="true"></div></div>
+<script>
+const K='fifty-fifty-v1',PEN=.05,H=36e5,DAY=24*H;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r2=n=>Math.round(n*100)/100;
+const money=n=>'GH₵ '+r2(n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+const I={plus:'<path d="M12 5v14M5 12h14"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',out:'<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>',alert:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',check:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',back:'<path d="M15 5l-7 7 7 7"/>',book:'<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11"/>'};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+let S=load(),tab='log',armed=false;
+function load(){try{const r=localStorage.getItem(K);if(r)return JSON.parse(r)}catch(e){}return{entries:[],wd:[],breaks:[]}}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+const fmt=ms=>{const m=Math.max(0,Math.ceil(ms/6e4));return m>=60?Math.floor(m/60)+'h '+(m%60)+'m':m+'m'};
+const dt=ts=>new Date(ts).toLocaleDateString(undefined,{day:'numeric',month:'short'});
+const overdue=e=>!e.done&&Date.now()>e.ts+DAY;
+function locked(){return r2(S.entries.filter(e=>e.done).reduce((a,e)=>a+e.paid,0)-S.wd.filter(w=>w.st==='done').reduce((a,w)=>a+w.amt,0))}
+function spentHalf(){return r2(S.entries.reduce((a,e)=>a+(e.amt-e.req),0))}
+function toLock(){return r2(S.entries.filter(e=>!e.done).reduce((a,e)=>a+e.req*(overdue(e)?1+PEN:1),0))}
+function breaks(){return S.entries.filter(e=>e.late||overdue(e)).length+S.breaks.length}
+function streak(){let n=0;for(const e of[...S.entries].sort((a,b)=>b.ts-a.ts)){if(!e.done&&!overdue(e))continue;if(e.done&&!e.late)n++;else break}return n}
+function sheet(t,b,bad){$('sheet').className='sh'+(bad?' bad':'');$('sheet').innerHTML=`${ic(bad?'alert':'check')}<h3>${t}</h3><p>${b}</p><button class="btn" onclick="closeSheet()">${ic('back')} Back</button>`;$('ov').hidden=false;$('sheet').querySelector('button').focus()}
+function closeSheet(){$('ov').hidden=true}
+function est(e){if(e.done)return e.late?{c:'warn',t:'Locked late, 5% added'}:{c:'ok',t:'Locked'};const l=e.ts+DAY-Date.now();return l>0?{c:'wait',t:'Due in '+fmt(l)}:{c:'bad',t:'Overdue, owe '+money(e.req*(1+PEN))}}
+function addEntry(ev){ev.preventDefault();const amt=parseFloat($('amt').value),pct=parseFloat($('pct').value),src=$('src').value.trim()||'Income';
+  if(!(amt>0))return $('err').textContent='Enter an amount above zero.';
+  if(!(pct>=50&&pct<=100))return $('err').textContent='The split can’t go below 50%. Enter 50 to 100.';
+  const e={id:Date.now(),ts:Date.now(),amt,pct,src,req:r2(amt*pct/100),done:false};
+  if($('did').checked){e.done=true;e.doneAt=Date.now();e.late=false;e.paid=e.req}
+  S.entries.push(e);save();render();
+  sheet(e.done?'Split logged and locked':'Split logged',e.done?`${money(e.req)} is locked. You can spend ${money(e.amt-e.req)}.`:`Move ${money(e.req)} to the locked account within 24 hours. You can spend ${money(e.amt-e.req)}.`)}
+function markDone(id){const e=S.entries.find(x=>x.id===id);if(!e||e.done)return;const late=overdue(e);e.done=true;e.doneAt=Date.now();e.late=late;e.paid=r2(e.req*(late?1+PEN:1));save();render();
+  late?sheet('Locked late',`You moved ${money(e.paid)}, which includes the 5% penalty. This counts as a rule break.`,true):sheet('Locked on time',`${money(e.paid)} is now in the locked account.`)}
+function addWd(ev){ev.preventDefault();const amt=parseFloat($('wamt').value),why=$('why').value,note=$('wnote').value.trim();
+  if(!(amt>0))return $('werr').textContent='Enter an amount above zero.';
+  let deny='';
+  if(why==='oth')deny='Not on the valid list. Only school fees, medical emergencies, or planned investments count.';
+  else if(why==='inv'){const p=new Date($('pl').value).getTime();if(!p)return $('werr').textContent='Add the date you planned this investment.';if(Date.now()-p<30*DAY)deny='Investments must be planned at least 30 days before withdrawing.'}
+  if(!deny&&amt>locked())deny='That is more than your locked balance of '+money(locked())+'.';
+  const labels={sch:'School fees',med:'Medical emergency',inv:'Planned investment',oth:'Other'};
+  S.wd.push({id:Date.now(),ts:Date.now(),amt,why:labels[why],note,st:deny?'denied':'wait',deny});save();render();
+  deny?sheet('Request denied',deny,true):sheet('Request recorded','Wait 48 hours. If it is still needed, come back and confirm it.')}
+function wdDone(id){const w=S.wd.find(x=>x.id===id);if(!w||Date.now()<w.ts+48*H)return;if(w.amt>locked())return sheet('Not enough locked',`Balance is ${money(locked())}.`,true);w.st='done';save();render();sheet('Withdrawal confirmed',`${money(w.amt)} removed from your locked total.`)}
+function wdCancel(id){const w=S.wd.find(x=>x.id===id);w.st='cancel';save();render();sheet('Request cancelled','Good call. Your locked balance is unchanged.')}
+function addBreak(ev){ev.preventDefault();const t=$('bt').value.trim();if(!t)return;S.breaks.push({id:Date.now(),ts:Date.now(),t});save();render();sheet('Rule break logged','Write down what changes so it doesn’t repeat.',true)}
+function reset(){if(!armed){armed=true;$('rs').textContent='Tap again to erase everything';return}S={entries:[],wd:[],breaks:[]};save();armed=false;render()}
+function setTab(t){tab=t;armed=false;render();scrollTo(0,0)}
+function head(){const L=locked(),Sp=spentHalf(),tot=L+Sp,p=tot>0?Math.round(L/tot*100):50;
+  $('locked').textContent=money(L);$('bl').style.width=p+'%';$('bs').style.width=(100-p)+'%';$('ll').textContent='Locked '+money(L);$('ls').textContent='Spend half '+money(Sp);
+  $('stats').innerHTML=`<div class="st"><b>${streak()}</b><span>On-time streak</span></div><div class="st"><b class="${breaks()?'bad':''}">${breaks()}</b><span>Rule breaks</span></div><div class="st"><b class="${toLock()?'warn':''}">${money(toLock()).replace('GH₵ ','')}</b><span>Still to lock</span></div>`}
+function viewLog(){const list=[...S.entries].sort((a,b)=>b.ts-a.ts).map(e=>{const s=est(e);return`<div class="card"><div class="row"><b>${money(e.amt)}</b><span class="pill ${s.c}">${s.t}</span></div><div class="sub">${esc(e.src)} on ${dt(e.ts)}</div><div class="sub">Lock ${money(e.req)} (${e.pct}%). Spend ${money(e.amt-e.req)}.</div>${e.done?'':`<button class="btn sm" onclick="markDone(${e.id})">${ic('lock')} I moved it</button>`}</div>`}).join('');
+  return`<form class="card" onsubmit="addEntry(event)"><b>Log money that came in</b><label for="amt">Amount (GH₵)</label><input id="amt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00"><label for="src">Where from</label><input id="src" type="text" maxlength="40" placeholder="Freelance, allowance, sales"><label for="pct">Percent to lock (50 minimum)</label><input id="pct" type="number" inputmode="numeric" min="50" max="100" value="50"><label class="chk"><input id="did" type="checkbox"> I already moved it to the locked account</label><div class="err" id="err" role="alert"></div><button class="btn" type="submit">${ic('plus')} Log and split</button></form><h2>Inflows</h2>${list||'<div class="empty">No inflows yet. Log your next one before you spend any of it.</div>'}`}
+function viewWd(){const list=[...S.wd].sort((a,b)=>b.ts-a.ts).map(w=>{let pill,act='';const l=w.ts+48*H-Date.now();
+  if(w.st==='done')pill='<span class="pill ok">Withdrawn</span>';else if(w.st==='cancel')pill='<span class="pill wait">Cancelled</span>';else if(w.st==='denied')pill='<span class="pill bad">Denied</span>';
+  else if(l>0){pill=`<span class="pill wait">Wait ${fmt(l)}</span>`;act=`<button class="btn sm ghost" onclick="wdCancel(${w.id})">Cancel request</button>`}
+  else{pill='<span class="pill warn">Eligible</span>';act=`<button class="btn sm" onclick="wdDone(${w.id})">${ic('out')} Confirm withdrawal</button><button class="btn sm ghost" onclick="wdCancel(${w.id})">Cancel</button>`}
+  return`<div class="card"><div class="row"><b>${money(w.amt)}</b>${pill}</div><div class="sub">${esc(w.why)} on ${dt(w.ts)}${w.note?': '+esc(w.note):''}</div>${w.deny?`<div class="sub bad">${esc(w.deny)}</div>`:''}${act}</div>`}).join('');
+  return`<form class="card" onsubmit="addWd(event)"><b>Request a withdrawal</b><p class="sub">Every request waits 48 hours. Only three reasons qualify.</p><label for="wamt">Amount (GH₵)</label><input id="wamt" type="number" inputmode="decimal" step="0.01" min="0"><label for="why">Reason</label><select id="why" onchange="$('plw').hidden=this.value!=='inv'"><option value="sch">School fees</option><option value="med">Medical emergency</option><option value="inv">Planned investment</option><option value="oth">Something else</option></select><div id="plw" hidden><label for="pl">Date you first planned it</label><input id="pl" type="date"></div><label for="wnote">Note (what and why)</label><input id="wnote" type="text" maxlength="80"><div class="err" id="werr" role="alert"></div><button class="btn" type="submit">${ic('out')} Submit request</button></form><h2>Requests</h2>${list||'<div class="empty">No requests. That is the goal.</div>'}`}
+function viewRules(){const br=[...S.breaks].sort((a,b)=>b.ts-a.ts).map(b=>`<div class="card"><div class="sub">${dt(b.ts)}</div>${esc(b.t)}</div>`).join('');
+  return`<div class="card"><b>The 50/50 rule</b><ol style="margin-top:12px"><li>Split every inflow the same day, before spending anything.</li><li>50% is the floor. Raise it any time, never lower it mid-month.</li><li>A missed split is owed the next day with 5% added.</li><li>No withdrawals except school fees, medical emergencies, or investments planned 30+ days ahead.</li><li>Every withdrawal request waits 48 hours.</li><li>No borrowing from it, even temporarily.</li><li>When the spend half is gone, it is gone.</li><li>Weekly check on Sunday. Monthly review on the 1st.</li><li>Tell one person your total every month.</li></ol></div><h2>Rule breaks</h2><form class="card" onsubmit="addBreak(event)"><label for="bt" style="margin-top:0">What happened and what changes</label><input id="bt" type="text" maxlength="120"><button class="btn" type="submit">${ic('alert')} Log a rule break</button></form>${br}<button class="btn ghost" id="rs" onclick="reset()">Erase all data</button>`}
+function render(){head();$('view').innerHTML=tab==='log'?viewLog():tab==='wd'?viewWd():viewRules();
+  const T=[['log','lock','Split'],['wd','out','Withdraw'],['rules','book','Rules']];
+  $('nav').innerHTML=T.map(t=>`<button onclick="setTab('${t[0]}')" aria-current="${tab===t[0]}">${ic(t[1])}${t[2]}</button>`).join('')}
+render();setInterval(()=>{if($('ov').hidden&&!document.activeElement.matches('input,select'))render()},30000);
+</script>
+</body>
+</html>
